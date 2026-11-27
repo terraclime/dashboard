@@ -81,14 +81,20 @@ export const toFiniteNumber = (value, fallback = 0) => {
   return Number.isFinite(numericValue) ? numericValue : fallback;
 };
 
-export const sumHourlyValues = (record) =>
-  Object.entries(record || {}).reduce((sum, [key, value]) => {
+export const isBillableFlowRecord = (record = {}) =>
+  record.bench !== 1 && record.calib !== 0;
+
+export const sumHourlyValues = (record) => {
+  if (!isBillableFlowRecord(record)) return 0;
+
+  return Object.entries(record || {}).reduce((sum, [key, value]) => {
     if (!/^value_\d+$/.test(key)) {
       return sum;
     }
 
     return sum + toFiniteNumber(value, 0);
   }, 0);
+};
 
 export const normalizeIsoDate = (value) => {
   if (typeof value !== "string" || value.trim() === "") {

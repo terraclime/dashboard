@@ -132,6 +132,17 @@ describe("Demo service layer", () => {
     assert.deepEqual(getLiveDataByDeviceId(payload.device_id), record);
   });
 
+  it("stores a single live value", async () => {
+    const record = await ingestLiveData({
+      device_id: "device-single-value",
+      values: 4,
+    });
+
+    assert.equal(record.device_id, "device-single-value");
+    assert.equal(record.value_1, 4);
+    assert.equal(record.value_2, undefined);
+  });
+
   it("rejects invalid live device payloads", async () => {
     await assert.rejects(
       ingestLiveData({ device_id: "device-101", values: "bad-payload" }),

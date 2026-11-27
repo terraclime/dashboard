@@ -35,6 +35,9 @@ const validateLiveDataPayload = (payload) => {
     device_id,
     values,
     timestamp,
+    ts,
+    calib,
+    bench,
     apartment_id,
     block_id,
     flat_id,
@@ -44,15 +47,31 @@ const validateLiveDataPayload = (payload) => {
     throw new LiveDataValidationError("device_id is required");
   }
 
-  if (!Array.isArray(values)) {
-    throw new LiveDataValidationError("values must be an array of 24 numbers");
+  const hasPacketMetadata = [ts, calib, bench].some((value) => value !== undefined);
+  if (hasPacketMetadata) {
+    for (const [field, value] of [["ts", ts], ["calib", calib], ["bench", bench]]) {
+      if (!Number.isInteger(value)) {
+        throw new LiveDataValidationError(`${field} must be an integer`);
+      }
+    }
+
+    if (calib < 0 || calib > 2) {
+      throw new LiveDataValidationError("calib must be 0, 1, or 2");
+    }
+
+    if (bench !== 0 && bench !== 1) {
+      throw new LiveDataValidationError("bench must be 0 or 1");
+    }
   }
 
-  if (values.length !== 24) {
+  const inputValues = Array.isArray(values) ? values : [values];
+  const isSingleValue = !Array.isArray(values);
+
+  if (!isSingleValue && inputValues.length !== 24) {
     throw new LiveDataValidationError("values must contain exactly 24 entries");
   }
 
-  const normalizedValues = values.map((value, index) => {
+  const normalizedValues = inputValues.map((value, index) => {
     const numericValue = Number(value);
 
     if (!Number.isFinite(numericValue)) {
@@ -73,6 +92,15 @@ const validateLiveDataPayload = (payload) => {
     device_id: device_id.trim(),
     timestamp: normalizedTimestamp,
   };
+
+  if (hasPacketMetadata) {
+    Object.assign(record, {
+      ts,
+      calib,
+      bench,
+      value_unit: calib === 0 ? "flow_index" : calib === 2 ? "litres" : "estimated_litres",
+    });
+  }
 
   normalizedValues.forEach((value, index) => {
     record[`value_${index + 1}`] = value;

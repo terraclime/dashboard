@@ -44,15 +44,14 @@ const validateLiveDataPayload = (payload) => {
     throw new LiveDataValidationError("device_id is required");
   }
 
-  if (!Array.isArray(values)) {
-    throw new LiveDataValidationError("values must be an array of 24 numbers");
-  }
+  const inputValues = Array.isArray(values) ? values : [values];
+  const isSingleValue = !Array.isArray(values);
 
-  if (values.length !== 24) {
+  if (!isSingleValue && inputValues.length !== 24) {
     throw new LiveDataValidationError("values must contain exactly 24 entries");
   }
 
-  const normalizedValues = values.map((value, index) => {
+  const normalizedValues = inputValues.map((value, index) => {
     const numericValue = Number(value);
 
     if (!Number.isFinite(numericValue)) {

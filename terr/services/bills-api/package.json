@@ -11,6 +11,7 @@
     "start:dry": "node -e \"process.env.USE_DEMO_DATA='true'; process.env.MAIL_DRY_RUN='true'; import('../microservice-runtime/bills-api/src/index.js')\"",
     "start:live-dry": "node -e \"process.env.USE_DEMO_DATA='false'; process.env.MAIL_DRY_RUN='true'; import('../microservice-runtime/bills-api/src/index.js')\"",
     "start:live": "node -e \"process.env.USE_DEMO_DATA='false'; import('../microservice-runtime/bills-api/src/index.js')\"",
+    "send:demo-bill": "node scripts/send-demo-bill.js",
     "start:sam": "powershell -ExecutionPolicy Bypass -File scripts/start-sam.ps1",
     "sam:build": "powershell -ExecutionPolicy Bypass -File scripts/build.ps1",
     "sam:deploy": "powershell -ExecutionPolicy Bypass -File scripts/deploy-guided.ps1"

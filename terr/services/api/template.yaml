@@ -16,6 +16,14 @@ Parameters:
     AllowedValues:
       - "true"
       - "false"
+  ZeptoApiKey:
+    Type: String
+    Default: ""
+    NoEcho: true
+  SmtpPass:
+    Type: String
+    Default: ""
+    NoEcho: true
   AwsRegion:
     Type: String
     Default: ap-south-1
@@ -52,6 +60,8 @@ Globals:
       Variables:
         NODE_ENV: production
         USE_DEMO_DATA: !Ref UseDemoData
+        ZEPTO_API_KEY: !Ref ZeptoApiKey
+        SMTP_PASS: !Ref SmtpPass
         AWS_REGION: !Ref AwsRegion
         USERS_TABLE: !Ref UsersTable
         FLOW_TABLE: !Ref FlowTable

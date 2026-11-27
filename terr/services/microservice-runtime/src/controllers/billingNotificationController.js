@@ -25,7 +25,7 @@ import { sendBillMail, generateBillHTML } from "../mailer/mailer.js";
 /**
  * Assemble the billData object expected by generateBillHTML / sendBillMail.
  */
-function buildBillData({ flat, readings, cycle, billId }) {
+export function buildBillData({ flat, readings, cycle, billId }) {
   const today = new Date();
   const issue_date = today.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
@@ -194,9 +194,9 @@ export async function sendFlatBill(req, res) {
     return res.json({
       success: true,
       flatId,
-      email: flat.email,
+      email: info.accepted?.[0] || flat.email,
       messageId: info.messageId,
-      message: `Bill sent to ${flat.email}`,
+      message: `Bill sent to ${info.accepted?.[0] || flat.email}`,
     });
   } catch (err) {
     console.error(`[sendFlatBill] ${flatId}:`, err);
@@ -226,10 +226,10 @@ export async function sendBillByEmail(req, res) {
     return res.json({
       success: true,
       flatId: flat.flatId,
-      email: flat.email,
+      email: info.accepted?.[0] || flat.email,
       cycleId: cycle.cycleId,
       messageId: info.messageId,
-      message: `Bill sent to ${flat.email}`,
+      message: `Bill sent to ${info.accepted?.[0] || flat.email}`,
     });
   } catch (err) {
     console.error(`[sendBillByEmail] ${email}:`, err);

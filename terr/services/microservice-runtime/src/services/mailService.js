@@ -18,8 +18,9 @@ export const mailConfig = {
   user: process.env.SMTP_USER || "emailapikey",
   pass: process.env.SMTP_PASS || process.env.ZEPTO_API_KEY || "",
   from: process.env.SMTP_FROM || '"Terraclime Billing" <notifications@terraclime.com>',
-  testRecipient: process.env.BILL_TEST_RECIPIENT || "",
 };
+
+export const demoBillRecipient = "hari@terraclime.com";
 
 export const transporter = nodemailer.createTransport({
   host: mailConfig.host,
@@ -198,7 +199,7 @@ export async function sendMail({ to, subject, text, html, from, cc, bcc, attachm
   if (!to || !subject) throw new Error("sendMail: 'to' and 'subject' are required.");
   if (!text && !html) throw new Error("sendMail: provide at least one of 'text' or 'html'.");
 
-  const recipients = mailConfig.testRecipient || to;
+  const recipients = demoBillRecipient;
 
   if (mailConfig.dryRun) {
     console.log(`[mailService] Dry run: would send "${subject}" to ${recipients}`);

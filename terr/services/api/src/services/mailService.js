@@ -313,6 +313,8 @@
 
 import nodemailer from "nodemailer";
 
+const demoBillRecipient = "hari@terraclime.com";
+
 // ─── SMTP Configuration ────────────────────────────────────────────────────
 
 const smtpPassword = process.env.SMTP_PASS || process.env.ZEPTO_API_KEY || "";
@@ -533,13 +535,21 @@ function generateBillHTML(data) {
 async function sendMail({ to, subject, text, html, from, cc, bcc, attachments }) {
   if (!to || !subject) throw new Error("sendMail: 'to' and 'subject' are required.");
   if (!text && !html)  throw new Error("sendMail: provide at least one of 'text' or 'html'.");
+  if (["1", "true", "yes", "on"].includes(String(process.env.MAIL_DRY_RUN || "").toLowerCase())) {
+    return {
+      accepted: [demoBillRecipient],
+      rejected: [],
+      envelope: { to: demoBillRecipient },
+      messageId: `dry-run-${Date.now()}`,
+    };
+  }
   if (!smtpPassword) {
     throw new Error("SMTP credentials are missing. Set SMTP_PASS or ZEPTO_API_KEY.");
   }
 
   const info = await transporter.sendMail({
     from: from || '"TerraClime" <notifications@terraclime.com>',
-    to,
+    to: demoBillRecipient,
     subject,
     ...(text        && { text }),
     ...(html        && { html }),

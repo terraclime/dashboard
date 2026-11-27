@@ -28,6 +28,8 @@ npm start
 
 The dashboard will be available at `http://localhost:3000` and will talk to the API on `http://localhost:8080/api`.
 
+For demo bill email, add `ZEPTO_API_KEY` (or `SMTP_PASS`) to the ignored `services/api/.env`; `services/api/mail.env.example` lists the mail settings. Docker Compose also reads that file. The `/current-billingcycle` Send buttons address all demo bills to `hari@terraclime.com`. For a SAM deployment, pass the `ZeptoApiKey` or `SmtpPass` template parameter when deploying the API. Restart or redeploy the API after changing its mail settings.
+
 ## Run with Docker
 
 ```bash

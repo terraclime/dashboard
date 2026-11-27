@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import SideBar from "../components/SideBar";
 import NavBar from "../components/NavBar";
-import { fetchBillingSummary, sendBillByEmail, sendBulkBills } from "../api/endpoints";
+import { fetchBillingSummary, sendFlatBill, sendBulkBills } from "../api/endpoints";
 
 const formatCurrency = (value) => `\u20B9${value.toLocaleString("en-IN")}`;
+const demoBillRecipient = "hari@terraclime.com";
 
 const getBillingSummaryTotals = (billing) => billing?.summary || billing || {};
 
@@ -140,20 +141,14 @@ function Bill() {
 
   const handleSendFlatBill = async (entry) => {
     const flatId = getBillFlatId(entry);
-    const email = entry.resident_email;
-
-    if (!email) {
-      setFlatSendState((prev) => ({ ...prev, [flatId]: "missing-email" }));
-      return;
-    }
 
     setFlatSendState((prev) => ({ ...prev, [flatId]: "sending" }));
     try {
       const apartmentId = localStorage.getItem("apartment_id");
-      await sendBillByEmail(email, apartmentId, cycleId || undefined);
+      await sendFlatBill(flatId, cycleId, apartmentId);
       setFlatSendState((prev) => ({ ...prev, [flatId]: "sent" }));
     } catch (err) {
-      console.error(`[sendBillByEmail] ${flatId}:`, err);
+      console.error(`[sendFlatBill] ${flatId}:`, err);
       setFlatSendState((prev) => ({ ...prev, [flatId]: "error" }));
     }
   };
@@ -166,7 +161,7 @@ function Bill() {
       const apartmentId = localStorage.getItem("apartment_id");
       const flatIds = displayFlats.map(getBillFlatId).filter(Boolean);
       const res = await sendBulkBills(cycleId, 5, flatIds, apartmentId);
-      setBulkResult({ type: "success", message: res.data.message || "Bulk send started." });
+      setBulkResult({ type: "success", message: `${res.data.message || "Bulk send started."} All demo bills go to ${demoBillRecipient}.` });
     } catch (err) {
       const msg = err?.response?.data?.message || err.message || "Bulk send failed.";
       setBulkResult({ type: "error", message: msg });
@@ -296,7 +291,10 @@ function Bill() {
 
           <section className="bg-white rounded-2xl shadow-sm mt-5">
             <div className="px-4 py-3 border-b border-gray-100 flex flex-col md:flex-row md:justify-between md:items-center gap-3">
-              <h3 className="font-semibold text-gray-900">Per-flat summary</h3>
+              <div>
+                <h3 className="font-semibold text-gray-900">Per-flat summary</h3>
+                <p className="text-xs text-gray-500">Demo emails for every resident go to {demoBillRecipient}.</p>
+              </div>
               <div className="flex flex-col sm:flex-row gap-2">
                 <button
                   type="button"
@@ -309,11 +307,11 @@ function Bill() {
                 <button
                   type="button"
                   onClick={handleSendBulkBills}
-                  disabled={loading || !displayFlats.length || bulkSending}
-                  title="Send bills to all visible flats via email."
+                  disabled={loading || !cycleId || !displayFlats.length || bulkSending}
+                  title={`Send bills for all visible flats to ${demoBillRecipient}.`}
                   className="rounded-lg bg-[#00A877] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#008f64] disabled:cursor-not-allowed disabled:bg-[#9dd8c4]"
                 >
-                  {bulkSending ? "Sending..." : "Send bill"}
+                  {bulkSending ? "Sending..." : "Send demo bills"}
                 </button>
               </div>
             </div>
@@ -396,16 +394,12 @@ function Bill() {
                           <td className="px-4 py-3 text-center">
                             {sendStatus === "sent" ? (
                               <span className="text-xs font-medium text-emerald-600">Sent</span>
-                            ) : sendStatus === "missing-email" ? (
-                              <span className="text-xs font-medium text-amber-600">
-                                No email
-                              </span>
                             ) : sendStatus === "error" ? (
                               <button
                                 type="button"
                                 onClick={() => handleSendFlatBill(entry)}
                                 className="text-xs font-medium text-red-500 underline hover:text-red-700"
-                                title="Send failed - click to retry"
+                                title={`Send to ${demoBillRecipient} failed - click to retry`}
                               >
                                 Retry
                               </button>
@@ -413,12 +407,8 @@ function Bill() {
                               <button
                                 type="button"
                                 onClick={() => handleSendFlatBill(entry)}
-                                disabled={sendStatus === "sending"}
-                                title={
-                                  entry.resident_email
-                                    ? `Send bill to ${entry.resident_email}`
-                                    : "No resident email found"
-                                }
+                                disabled={sendStatus === "sending" || !cycleId}
+                                title={`Send demo bill to ${demoBillRecipient}`}
                                 className="rounded-md border border-[#00A877] px-3 py-1 text-xs font-medium text-[#00A877] transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-400"
                               >
                                 {sendStatus === "sending" ? "Sending..." : "Send"}

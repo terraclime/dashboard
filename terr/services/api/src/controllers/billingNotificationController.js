@@ -81,7 +81,7 @@ async function sendWithConcurrency(tasks, concurrency = 5) {
  * Poll GET /api/bills/status/:jobId for progress.
  */
 export async function sendBulkBills(req, res) {
-  const { cycleId, concurrency = 5 } = req.body;
+  const { cycleId, concurrency = 5, flatIds = [] } = req.body;
 
   if (!cycleId) {
     return res.status(400).json({ success: false, message: "cycleId is required" });
@@ -94,6 +94,10 @@ export async function sendBulkBills(req, res) {
       getBillingCycle(cycleId),
       getAllActiveFlats(),
     ]);
+    if (Array.isArray(flatIds) && flatIds.length) {
+      const requested = new Set(flatIds.map((id) => String(id).toLowerCase()));
+      flats = flats.filter((flat) => requested.has(String(flat.flatId).toLowerCase()));
+    }
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }
@@ -179,9 +183,9 @@ export async function sendFlatBill(req, res) {
     return res.json({
       success: true,
       flatId,
-      email: flat.email,
+      email: info.accepted?.[0] || flat.email,
       messageId: info.messageId,
-      message: `Bill sent to ${flat.email}`,
+      message: `Bill sent to ${info.accepted?.[0] || flat.email}`,
     });
   } catch (err) {
     console.error(`[sendFlatBill] ${flatId}:`, err);

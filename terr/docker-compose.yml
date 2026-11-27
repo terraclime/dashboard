@@ -5,6 +5,8 @@ services:
     build:
       context: ./services/api
     container_name: terraclime-api
+    env_file:
+      - ./services/api/.env
     ports:
       - "8080:8080"
     environment:
